@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizForge AI — Turn any text into flashcards, a quiz, and a summary</title>
+<meta name="description" content="Paste any text and QuizForge AI generates flashcards, a multiple-choice quiz with explanations, and a 3-bullet summary. On-device AI first, cloud Gemini fallback.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">⚒️</div>
+    <div>
+      <h1>QuizForge <span class="ai">AI</span></h1>
+      <p class="tagline">Turn any text into flashcards, a quiz, and a summary.</p>
+    </div>
+  </div>
+  <div class="status">
+    <div class="badge" id="statusDevice">On-device AI: checking…</div>
+    <div class="badge" id="statusCloud">Cloud AI: checking…</div>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ============ INPUT COLUMN ============ -->
+  <section class="col-input">
+    <div class="panel">
+      <h2><span class="step">1</span> Your text</h2>
+      <textarea id="inputText" rows="11" placeholder="Paste lecture notes, an article, documentation — anything you need to learn…"></textarea>
+      <div class="row between">
+        <span class="muted" id="charCount">0 characters</span>
+        <span>
+          <button class="ghost" id="sampleBtn" type="button">Load sample text</button>
+          <button class="ghost" id="clearBtn" type="button">Clear</button>
+        </span>
+      </div>
+
+      <h2><span class="step">2</span> Engine</h2>
+      <label class="field">
+        <span>How should QuizForge think?</span>
+        <select id="mode">
+          <option value="auto" selected>Auto — on-device first, cloud fallback</option>
+          <option value="device">On-device only (Chrome Prompt API)</option>
+          <option value="cloud">Cloud only (Firebase AI Logic)</option>
+        </select>
+      </label>
+      <button class="primary" id="generateBtn" type="button">⚒️ Generate study set</button>
+      <p class="msg" id="genMsg" role="status"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Saved sets</h2>
+      <div class="row">
+        <input id="setTitle" type="text" placeholder="Title for the current set">
+        <button class="ghost" id="saveBtn" type="button">Save current set</button>
+      </div>
+      <ul class="setlist" id="setList"></ul>
+      <div class="row">
+        <button class="ghost" id="exportBtn" type="button">Export current as JSON</button>
+        <label class="ghost filelabel">Import JSON
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </label>
+      </div>
+      <p class="muted small">Sets live in your browser's localStorage — nothing is uploaded.</p>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS COLUMN ============ -->
+  <section class="col-results">
+    <div class="banner hidden" id="resultBanner"></div>
+
+    <div class="empty panel" id="emptyState">
+      <div class="empty-icon">🃏</div>
+      <h2>No study set yet</h2>
+      <p>Paste your own text on the left and hit <strong>Generate study set</strong>, or preview the
+      whole experience instantly with the built-in example:</p>
+      <button class="primary" id="previewSampleBtn" type="button">Preview with sample output</button>
+      <p class="muted small">The sample output is hand-written demo data, clearly labelled as such —
+      it is not presented as a live AI result.</p>
+    </div>
+
+    <div class="hidden" id="results">
+      <nav class="tabs">
+        <button class="tab active" data-tab="summary" type="button">Summary</button>
+        <button class="tab" data-tab="cards" type="button">Flashcards <span class="count" id="cardCount"></span></button>
+        <button class="tab" data-tab="quiz" type="button">Quiz <span class="count" id="quizCount"></span></button>
+      </nav>
+
+      <div class="tabpage" id="tab-summary">
+        <div class="panel">
+          <h2>The 3-bullet summary</h2>
+          <ul class="summary" id="summaryList"></ul>
+        </div>
+      </div>
+
+      <div class="tabpage hidden" id="tab-cards">
+        <div class="panel">
+          <div class="row between">
+            <h2>Flashcards</h2>
+            <span class="muted" id="cardProgress"></span>
+          </div>
+          <div class="cardstage" id="cardStage">
+            <div class="flashcard" id="flashcard">
+              <div class="face front"><div class="face-label">QUESTION</div><div class="face-text" id="cardFront"></div><div class="face-hint">Click to flip</div></div>
+              <div class="face back"><div class="face-label">ANSWER</div><div class="face-text" id="cardBack"></div><div class="face-hint">Click to flip back</div></div>
+            </div>
+          </div>
+          <div class="row center">
+            <button class="bad-btn" id="dontKnowBtn" type="button">✗ Don't know</button>
+            <button class="ghost" id="shuffleBtn" type="button">Shuffle</button>
+            <button class="ok-btn" id="knowBtn" type="button">✓ Know it</button>
+          </div>
+          <p class="muted center" id="pileInfo"></p>
+          <div class="row center hidden" id="cardsDone">
+            <p><strong>Deck finished!</strong></p>
+            <button class="primary" id="reviewBtn" type="button">Review don't-know pile</button>
+            <button class="ghost" id="restartCardsBtn" type="button">Restart deck</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabpage hidden" id="tab-quiz">
+        <div class="panel">
+          <div class="row between">
+            <h2>Quiz</h2>
+            <span class="muted" id="quizProgress"></span>
+          </div>
+          <div id="quizBody">
+            <p class="question" id="quizQ"></p>
+            <div class="options" id="quizOptions"></div>
+            <div class="why hidden" id="quizWhy"></div>
+            <div class="row between">
+              <span class="muted" id="quizScoreLive"></span>
+              <button class="primary hidden" id="nextQBtn" type="button">Next question →</button>
+            </div>
+          </div>
+          <div class="hidden center" id="quizDone">
+            <div class="bigscore" id="finalScore"></div>
+            <p class="muted" id="finalMsg"></p>
+            <button class="primary" id="retakeBtn" type="button">Retake quiz</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>QuizForge AI runs on free tiers only: Chrome's built-in on-device AI (Gemini Nano via the Prompt API)
+  and Firebase AI Logic with the Gemini Developer API on the Spark plan. Open source under the MIT license.</p>
+</footer>
+
+<script src="firebase-config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
