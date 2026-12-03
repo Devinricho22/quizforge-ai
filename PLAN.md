@@ -48,17 +48,22 @@ An original study app (built fresh for this hackathon) that turns pasted text in
   If the parent later wires the real Firebase project (or approves the REST probe), the same prompts
   in `app.js` produce real output with zero code changes — only `firebase-config.js` values change.
 
-## Deliverables checklist
-- [ ] Static web app (vanilla JS, no build step, dark UI): `index.html`, `styles.css`, `app.js`,
+## Deliverables checklist — ALL DONE 3 Dec 2026
+- [x] Static web app (vanilla JS, no build step, dark UI): `index.html`, `styles.css`, `app.js`,
       `firebase-config.js` (placeholder), `README.md`, `LICENSE` (MIT), `.gitignore`
-- [ ] Local Playwright smoke test: page loads with zero JS errors; sample flow renders
-      summary/flashcards/quiz; quiz scoring works; localStorage save/load works
-- [ ] Public GitHub repo `quizforge-ai` via `gh` (MIT), push, GitHub Pages enabled, live page HTTP 200
-- [ ] Demo video ~90 s, English narration (Aria, `avocado_v2:MAI_01`): PIL frames recreating the real
-      UI with the labelled sample output; `demo/quizforge-demo.mp4` + demo assets committed.
+- [x] Local Playwright smoke test PASSED (zero JS errors): badges correct (on-device
+      "download needed" in the stub browser; cloud "not configured — placeholder"), sample
+      preview renders 3 bullets / 6 cards / 5 questions, flashcard flip + know pile +
+      progress, quiz correct pick scores + explanation shows, wrong pick doesn't score,
+      save-to-localStorage + set list render, sample text loads (1,616 chars)
+- [x] Public GitHub repo `quizforge-ai` via `gh` (MIT), pushed, GitHub Pages enabled —
+      live page verified **HTTP 200** (title + app.js + styles.css all served)
+- [x] Demo video: **81.7 s** (1:22), 1920×1080, English narration (Aria, `avocado_v2:MAI_01`),
+      PIL frames recreating the real UI with the labelled sample output;
+      `demo/quizforge-demo.mp4` (2.49 MB) + frames/audio/scripts committed.
       **Not uploaded to YouTube** (parent handles upload + submission)
-- [ ] `DEVPOST-SUBMISSION.md` — ready-to-paste fields; video marked PENDING-UPLOAD; student-status gate noted
-- [ ] Local git commits as work progresses; PLAN.md updated at the end
+- [x] `DEVPOST-SUBMISSION.md` — ready-to-paste fields; video marked PENDING-UPLOAD; student-status gate noted
+- [x] Local git commits as work progressed; PLAN.md updated at the end
 
 ## What the parent still needs to do before submitting
 1. Get Devin's answer on student status ("Students only" form line).
@@ -72,3 +77,7 @@ An original study app (built fresh for this hackathon) that turns pasted text in
 
 ## Status log
 - 3 Dec 2026 ±07:35 WIB — workspace created; AI routes probed (see above); build started.
+- 3 Dec 2026 — app built + smoke-tested (all green); repo `quizforge-ai` created + pushed;
+  Pages live HTTP 200; demo video assembled (81.7 s) and frame-checked; DEVPOST-SUBMISSION.md
+  written. **Build complete — submission intentionally NOT made (student-status gate + parent
+  handles Firebase wiring, YouTube upload, and the Devpost submit).**
