@@ -14,7 +14,7 @@ Turn any text into flashcards, a multiple-choice quiz, and a 3-bullet summary �
 ## Links
 - Live demo (GitHub Pages): https://devinricho22.github.io/quizforge-ai/
 - GitHub repo (public, MIT): https://github.com/Devinricho22/quizforge-ai
-- Demo video: **PENDING-UPLOAD** — `demo/quizforge-demo.mp4` (≈82 s, English narration) is built and committed; the parent uploads it to YouTube (public, not made for kids) and pastes the URL here before submitting.
+- Demo video: https://www.youtube.com/watch?v=tLzac-QGXE0 (public, not made for kids)
 
 ## What it does (About)
 QuizForge AI turns passive reading into active recall. Paste any text — lecture notes, an article, documentation — and one click generates a complete study set: a 3-bullet summary, flashcards (front/back), and a multiple-choice quiz with four options per question, exactly one correct answer, and an explanation for every question.
@@ -44,5 +44,5 @@ Chrome built-in AI (Prompt API) · Gemini Nano · Firebase AI Logic · Gemini (c
 - [x] Live demo on GitHub Pages verified HTTP 200 — https://devinricho22.github.io/quizforge-ai/
 - [x] Demo video built (≈82 s, English narration, sample output honestly labelled) — `demo/quizforge-demo.mp4`
 - [x] Firebase project wired into `firebase-config.js` + live generation verified on the Pages URL (3 Dec 2026, 2.3 s, real AI output)
-- [ ] Parent: upload the demo video to YouTube (public) and paste the URL above
+- [x] Demo video uploaded to YouTube (public) — https://www.youtube.com/watch?v=tLzac-QGXE0
 - [ ] **Parent: confirm Devin's student status, THEN submit on Devpost before 8 Dec 2026 05:00 WIB**
