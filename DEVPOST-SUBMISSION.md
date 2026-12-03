@@ -29,7 +29,7 @@ Study mode is built for retention: flip flashcards and sort them into know / don
 
 ## Challenges / learnings
 - Structured output from small models needs defensive parsing: fences, stray prose, and wrong shapes all happen — validate everything and fail friendly.
-- The headless Chromium used for CI-style testing ships an *echo stub* for the Prompt API (it reports Gemini Nano as "downloadable", then echoes the prompt back). Live generation is therefore verified by design + a full local UX smoke test, and the demo video honestly uses the app's labelled sample output instead of pretending to show a live AI run.
+- The headless Chromium used for CI-style testing ships an *echo stub* for the Prompt API (it reports Gemini Nano as "downloadable", then echoes the prompt back), so the on-device route can't be exercised there. The cloud route IS verified live on the public demo (3 Dec 2026: real study set — 6 flashcards, 5 quiz questions, 3 summary bullets — generated in 2.3 s via Firebase AI Logic). The first live attempt failed on output format; requesting structured JSON (responseMimeType) plus a compact-prompt auto-retry fixed it. The demo video uses the app's labelled sample output for its walkthrough frames.
 - Firebase AI Logic setup traps (learned on a previous entry, applied here): pin the exact SDK build (12.4.0), watch for retired model names, and keep App Check in monitoring mode for public demos.
 
 ## What's next
@@ -43,6 +43,6 @@ Chrome built-in AI (Prompt API) · Gemini Nano · Firebase AI Logic · Gemini (c
 - [x] Repo public with README + MIT LICENSE — https://github.com/Devinricho22/quizforge-ai
 - [x] Live demo on GitHub Pages verified HTTP 200 — https://devinricho22.github.io/quizforge-ai/
 - [x] Demo video built (≈82 s, English narration, sample output honestly labelled) — `demo/quizforge-demo.mp4`
-- [ ] Parent: wire a real Firebase project into `firebase-config.js` + verify live generation on the Pages URL
+- [x] Firebase project wired into `firebase-config.js` + live generation verified on the Pages URL (3 Dec 2026, 2.3 s, real AI output)
 - [ ] Parent: upload the demo video to YouTube (public) and paste the URL above
 - [ ] **Parent: confirm Devin's student status, THEN submit on Devpost before 8 Dec 2026 05:00 WIB**

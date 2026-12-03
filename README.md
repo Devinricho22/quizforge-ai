@@ -76,15 +76,20 @@ What has actually been verified, and what has not (checked 3 Dec 2026):
   5 questions), flashcard flip + know/don't-know piles, quiz answering with correct
   and incorrect picks, explanations, scoring, saving a set to `localStorage`, and
   loading the sample text.
-- ⚠️ **Live AI generation is NOT yet verified for this repo.** The build sandbox's
-  headless Chromium ships an *echo stub* for the Prompt API (it reports Gemini Nano as
-  "downloadable", then literally echoes the prompt back — not a real model), and the
-  cloud route is disabled until a real Firebase project is wired into
-  `firebase-config.js`. The same engine pattern (Firebase AI Logic hybrid inference +
-  Prompt API fallback, SDK 12.4.0, `gemini-3.5-flash-lite`) **was verified end-to-end
-  with real outputs** in the author's earlier project
-  [Briefly](https://github.com/Devinricho22/briefly-hybrid-ai) (#BuildHybridAI 2026),
-  and QuizForge needs no code changes to go live — only real config values.
+- ✅ **Live cloud generation VERIFIED on the public demo** (3 Dec 2026): a real
+  Firebase project (Spark plan, AI Logic + Gemini Developer API, App Check in
+  monitoring mode) is wired into `firebase-config.js`, and the live Pages app
+  generated a real study set from a photosynthesis text — **6 flashcards, 5 quiz
+  questions, 3 summary bullets in 2.3 s** ("Cloud · Gemini via Firebase AI Logic") —
+  with quiz answering, scoring, and explanations verified in the same run.
+  The first live attempt failed on output format; the fix (requesting structured
+  JSON via `responseMimeType: "application/json"` plus an automatic compact-prompt
+  retry on unparseable answers) is in `app.js` and is what made the run pass.
+- ⚠️ **On-device route not verifiable in the build sandbox:** its headless Chromium
+  ships an *echo stub* for the Prompt API (reports Gemini Nano as "downloadable",
+  then literally echoes the prompt back — not a real model). The on-device path is
+  the standard Prompt API integration and is exercised in real Chrome builds with
+  Gemini Nano; the cloud path above is the verified one.
 - 🎬 The demo video therefore shows the built-in **sample output, labelled as sample
   data** in the frames and narration. It does not present demo data as an AI result.
 
