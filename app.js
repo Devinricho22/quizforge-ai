@@ -105,6 +105,25 @@ function buildPrompt(text) {
   );
 }
 
+// Compact variant used for the automatic retry after an unparseable answer:
+// a smaller JSON payload leaves far less room for truncation or drift.
+function buildPromptCompact(text) {
+  return (
+    "You are QuizForge, a study-material generator. Read the TEXT and produce study material from it.\n" +
+    "Answer with ONLY a single JSON object — no markdown, no code fences, no commentary — in exactly this shape:\n" +
+    '{"summary": ["bullet 1", "bullet 2", "bullet 3"], ' +
+    '"flashcards": [{"front": "question or term", "back": "answer or definition"}], ' +
+    '"quiz": [{"q": "question", "options": ["A", "B", "C", "D"], "answer": 0, "why": "explanation"}]}\n' +
+    "Rules:\n" +
+    "- summary: exactly 3 very short bullets.\n" +
+    "- flashcards: exactly 3 cards, each string under 140 characters.\n" +
+    "- quiz: exactly 3 multiple-choice questions; each has exactly 4 short options, exactly one correct; " +
+    '"answer" is the 0-based index of the correct option; "why" is one short sentence.\n' +
+    "- Use ONLY facts from the text. Escape quotes properly. Valid JSON only.\n\n" +
+    "TEXT:\n" + text
+  );
+}
+
 function stripFences(s) {
   return s.replace(/```(?:json)?/gi, "").trim();
 }
@@ -229,6 +248,10 @@ async function getFirebaseModel(mode) {
   const model = sdk.getGenerativeModel(ai, {
     model: window.QUIZFORGE_CLOUD_MODEL || "gemini-3.5-flash-lite",
     inference: { mode: inferenceModes[mode] },
+    // Ask Gemini for a pure-JSON response (no prose, no fences) — the study
+    // set is machine-parsed, so structured output removes a whole class of
+    // format failures.
+    generationConfig: { responseMimeType: "application/json" },
   });
   firebaseModelCache[mode] = model;
   return model;
@@ -535,7 +558,17 @@ $("generateBtn").addEventListener("click", async () => {
   try {
     const mode = $("mode").value;
     const { text: raw, engineLabel } = await runEngine(mode, buildPrompt(text));
-    const result = parseStudyJson(raw);
+    window.__qfLastRaw = raw;
+    let result;
+    try {
+      result = parseStudyJson(raw);
+    } catch (parseErr) {
+      // One automatic retry with the compact prompt, then give up honestly.
+      console.warn("QuizForge: first answer unparseable, retrying compact.", raw && raw.slice(0, 400));
+      const retry = await runEngine(mode, buildPromptCompact(text));
+      window.__qfLastRaw = retry.text;
+      result = parseStudyJson(retry.text);
+    }
     const secs = ((performance.now() - t0) / 1000).toFixed(1);
     if (!$("setTitle").value.trim()) {
       $("setTitle").value = "Study set — " + new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
